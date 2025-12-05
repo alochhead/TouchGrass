@@ -15,7 +15,8 @@
  * 
  * Key Functions:
  * Functions written by Amelia Lochhead
- * - handleInput(): Process the inputs to generate the states
+ * - handleInput(): Process the inputs to generate the states when tapped
+ * - handleSwipe(): Process the inputs understand the direction of swipe 
  * Functions  written by Creation and Computation instructors Nick Puckett and Kate Hartman
  * - sendMovement(): Sends movement data over BLE (0-3)
  * - updateBLE(): Handles BLE connection management and updates
@@ -118,13 +119,12 @@ void loop() {
   //check bounds of tap
   //checkSensorDetection();
 
-  //read the inputs te determine the current state
-  //results in changing the value of currentMovement
-
-  //Call tap motion
-  handleInput();
-  //Call swipe motion 
- // handleSwipe();
+  //Read the inputs to determine the current state
+  //Results in changing the value of currentMovement
+  //Simple function 1 - Call tap motion
+  //handleInput();
+  //Complex function 2 - Call swipe motion 
+ handleSwipe();
 
   //send the movement state to P5 website 
   sendMovement(currentMovement);
@@ -138,15 +138,18 @@ void loop() {
 */
 void handleInput() {
 
+//If the first position in the array of capacitor touch sensors (first sensor) is on, send up motion 
   if (touchStates[0] == 1){
     currentMovement = 1;
     Serial.print("move up");
   }
-  else if (touchStates[7] == 1){
+//If the last position in the array of capacitor touch sensors (second sensor) is on, send down motion 
+  else if (touchStates[7] == 1){ 
     currentMovement = 2; 
     Serial.print("move down");
   }
   else{
+ // Otherwise stay put 
     currentMovement = 0; 
   }
 
@@ -156,7 +159,7 @@ void handleInput() {
 */
 void handleSwipe(){
 
-  // --- First sensor touch first ---// 
+  // --- First sensor touched first ---// 
   if (touchStates[0] == 1){
     //Set the start time to the current millis - this creates a time stamp of this being turned on
     startTimeRight =  millis(); 
@@ -166,32 +169,35 @@ void handleSwipe(){
  // Serial.print("Right timer");
  // Serial.println(millis()-startTimeRight);
   if ((touchStates[7] == 1) && ((millis()-startTimeRight)<2000)){ 
+      // Send up characteristic
     currentMovement = 1;  //send up 
     Serial.print("move up: ");
     Serial.println(currentMovement);
-    startTimeRight = 0;  // reset
-    startTimeLeft = 0;  // reset times
+    startTimeRight = 0;  // reset timer
+    startTimeLeft = 0;  // reset timer
+        
     return; 
   }
 
   // --- Second sensor touch first ---// 
-  //If second is turned on alone 
   if((touchStates[7] == 1) ){
-    startTimeRight =  millis(); 
+      //Set the start time to the current millis - this creates a time stamp of this being turned on
+    startTimeLeft =  millis(); 
   }
   //Serial.print("Left timer");
   //Serial.println(millis()-startTimeLeft);
-  //And first is truned on within 3 second 
+  //And the following is turned on within 2 second 
   if ((touchStates[0] == 1) && ((millis()-startTimeRight)<2000)){ 
     currentMovement = 2;
+        //Send down characteristic 
     Serial.print("move down: ");
     Serial.println(currentMovement);
-    startTimeRight = 0;  // reset
-    startTimeLeft = 0; // reset times
+    startTimeRight = 0;  // reset timer
+    startTimeLeft = 0; // reset timer
 
     return; 
   }
-  //no current swipe 
+  //no current swipe - stay put
   currentMovement = 0;
 
 }
